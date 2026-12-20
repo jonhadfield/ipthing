@@ -96,7 +96,7 @@ Details: [PRIVACY.md](PRIVACY.md) and [https://ipthing.net/privacy](https://ipth
 
 ## Run locally
 
-Requires Go 1.26.11 or later (see `go.mod`).
+Requires Go 1.26.12 or later (see `go.mod`).
 
 ```bash
 git clone https://github.com/jonhadfield/ipthing.git
