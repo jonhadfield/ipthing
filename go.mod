@@ -11,7 +11,7 @@ require (
 	github.com/lib/pq v1.12.3
 	github.com/quic-go/quic-go v0.66.0
 	github.com/stretchr/testify v1.12.1
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	modernc.org/sqlite v1.64.0
 )
 
