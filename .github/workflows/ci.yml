@@ -19,6 +19,31 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: ipthing
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: ipthing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,6 +55,9 @@ jobs:
           cache: true
 
       - name: Test
+        env:
+          IPTHING_TEST_POSTGRES_URL: postgres://postgres:test@127.0.0.1:5432/ipthing?sslmode=disable
+          IPTHING_TEST_MARIADB_DSN: root:test@tcp(127.0.0.1:3306)/ipthing?parseTime=true
         run: go test ./...
 
   lint:

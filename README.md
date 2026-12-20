@@ -122,6 +122,13 @@ make govulncheck
 make build                 # .local_dist/
 ```
 
+`make test` always runs the SQLite persist tests. Postgres and MariaDB round-trip tests run only when these are set (CI sets them against service containers):
+
+```bash
+IPTHING_TEST_POSTGRES_URL=postgres://postgres:test@127.0.0.1:5432/ipthing?sslmode=disable
+IPTHING_TEST_MARIADB_DSN=root:test@tcp(127.0.0.1:3306)/ipthing?parseTime=true
+```
+
 Templates, favicons, `robots.txt`, `sitemap.xml`, and `llms.txt` are embedded at compile time. There are no runtime file dependencies.
 
 ## Configuration

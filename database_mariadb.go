@@ -3,6 +3,8 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	"strings"
+	"time"
 
 	_ "github.com/go-sql-driver/mysql"
 )
@@ -18,8 +20,18 @@ func NewMariaDB(connectionString string) *MariaDB {
 	}
 }
 
+func mariaDBDSN(dsn string) string {
+	if strings.Contains(dsn, "parseTime=") {
+		return dsn
+	}
+	if strings.Contains(dsn, "?") {
+		return dsn + "&parseTime=true"
+	}
+	return dsn + "?parseTime=true"
+}
+
 func (m *MariaDB) Connect() error {
-	db, err := sql.Open("mysql", m.connectionString)
+	db, err := sql.Open("mysql", mariaDBDSN(m.connectionString))
 	if err != nil {
 		return fmt.Errorf("failed to open MariaDB database: %w", err)
 	}
@@ -91,11 +103,6 @@ func (m *MariaDB) Migrate() error {
 		FOREIGN KEY (ip) REFERENCES ip_info(ip)
 	);`
 
-	indexSchema := `
-	CREATE INDEX IF NOT EXISTS idx_requests_ip ON http_requests(ip);
-	CREATE INDEX IF NOT EXISTS idx_requests_timestamp ON http_requests(timestamp);
-	CREATE INDEX IF NOT EXISTS idx_requests_fingerprint ON http_requests(ip, path(255), query_params(255), user_agent(255));`
-
 	if _, err := m.db.Exec(ipInfoSchema); err != nil {
 		return fmt.Errorf("failed to create ip_info table: %w", err)
 	}
@@ -104,8 +111,14 @@ func (m *MariaDB) Migrate() error {
 		return fmt.Errorf("failed to create http_requests table: %w", err)
 	}
 
-	if _, err := m.db.Exec(indexSchema); err != nil {
-		return fmt.Errorf("failed to create indexes: %w", err)
+	for _, stmt := range []string{
+		`CREATE INDEX IF NOT EXISTS idx_requests_ip ON http_requests(ip)`,
+		`CREATE INDEX IF NOT EXISTS idx_requests_timestamp ON http_requests(timestamp)`,
+		`CREATE INDEX IF NOT EXISTS idx_requests_fingerprint ON http_requests(ip, path(191), query_params(191), user_agent(191))`,
+	} {
+		if _, err := m.db.Exec(stmt); err != nil {
+			return fmt.Errorf("failed to create indexes: %w", err)
+		}
 	}
 
 	for _, stmt := range []string{
@@ -130,6 +143,56 @@ func (m *MariaDB) Migrate() error {
 	}
 
 	return nil
+}
+
+func (m *MariaDB) SaveIPInfo(info *IPInfo) error {
+	query := `
+	INSERT INTO ip_info (ip, city, region, country, loc, org, postal, timezone, hostname, bogon, last_update)
+	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	ON DUPLICATE KEY UPDATE
+		city = VALUES(city),
+		region = VALUES(region),
+		country = VALUES(country),
+		loc = VALUES(loc),
+		org = VALUES(org),
+		postal = VALUES(postal),
+		timezone = VALUES(timezone),
+		hostname = VALUES(hostname),
+		bogon = VALUES(bogon),
+		last_update = VALUES(last_update)`
+
+	_, err := m.db.Exec(query, info.IP, info.City, info.Region, info.Country, info.Loc, info.Org, info.Postal, info.Timezone, info.Hostname, info.Bogon, info.LastUpdate)
+	return err
+}
+
+func (m *MariaDB) GetIPInfo(ip string) (*IPInfo, error) {
+	query := `
+	SELECT ip, city, region, country, loc, org, postal, timezone, hostname, bogon, last_update
+	FROM ip_info WHERE ip = ?`
+
+	var info IPInfo
+	err := m.db.QueryRow(query, ip).Scan(&info.IP, &info.City, &info.Region, &info.Country, &info.Loc, &info.Org, &info.Postal, &info.Timezone, &info.Hostname, &info.Bogon, &info.LastUpdate)
+	if err != nil {
+		return nil, err
+	}
+
+	return &info, nil
+}
+
+func (m *MariaDB) IsDuplicateRequest(fingerprint *RequestFingerprint, timeWindow time.Duration) (bool, error) {
+	query := `
+	SELECT COUNT(*) FROM http_requests
+	WHERE ip = ? AND path = ? AND query_params = ? AND user_agent = ?
+	AND timestamp > ?`
+
+	cutoffTime := time.Now().Add(-timeWindow)
+	var count int
+	err := m.db.QueryRow(query, fingerprint.IP, fingerprint.Path, fingerprint.QueryParams, fingerprint.UserAgent, cutoffTime).Scan(&count)
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
 }
 
 func (m *MariaDB) SaveHTTPRequest(req *HTTPRequest) error {
