@@ -180,7 +180,7 @@ Public-inspector limits (do not weaken casually):
 - Timeouts: 5s headers, 10s read, 15s write, 60s idle; handler bound 8s
 - At most 8 concurrent ipinfo.io fetches
 - CSP (inline CSS only, no scripts), `nosniff`, `Referrer-Policy: no-referrer`
-- Operational logs omit client IP, User-Agent, and query strings
+- Operational logs include the TCP peer IP, method, path, and status; query strings and User-Agent are omitted. Forwarding headers are never trusted as the client IP
 
 CI runs tests and `govulncheck`. `make release-docker` scans with Trivy before push.
 

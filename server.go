@@ -170,23 +170,22 @@ func (app *Application) setupServer() *echo.Echo {
 	// Set the logger for request processor now that we have the echo instance
 	app.handler.requestProcessor.logger = e.Logger
 
-	// Configure middleware. Avoid logging query strings, User-Agent, or client IP
-	// in operational logs (those live in the DB for analytics when configured).
+	// Operational request logs include the TCP peer, method, path, and status
+	// so host security tooling can attribute probes. Query strings and
+	// User-Agent stay out of these logs. Forwarding headers are never trusted
+	// as the client IP.
 	e.Use(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
-		LogStatus:  true,
-		LogURI:     true,
-		LogError:   true,
-		LogMethod:  true,
-		LogLatency: true,
+		LogStatus:   true,
+		LogURIPath:  true,
+		LogError:    true,
+		LogMethod:   true,
+		LogLatency:  true,
+		LogRemoteIP: true,
 		LogValuesFunc: func(c echo.Context, v middleware.RequestLoggerValues) error {
-			path := v.URI
-			if i := strings.IndexByte(path, '?'); i >= 0 {
-				path = path[:i]
-			}
-			e.Logger.Infof("REQUEST: method=%s path=%s status=%d latency=%v",
-				v.Method, path, v.Status, v.Latency)
+			remoteAddr := c.RealIP()
+			e.Logger.Info(formatRequestLog(remoteAddr, v.Method, v.URIPath, v.Status, v.Latency))
 			if v.Error != nil {
-				e.Logger.Errorf("REQUEST_ERROR: method=%s path=%s error=%v", v.Method, path, v.Error)
+				e.Logger.Error(formatRequestErrorLog(remoteAddr, v.Method, v.URIPath, v.Error))
 			}
 			return nil
 		},

@@ -35,7 +35,7 @@ These limits exist to keep a public inspector from being an easy resource sink:
 - Handler bound: Echo `ContextTimeout` **8s**; prefer this over Echo’s discouraged `Timeout` middleware
 - ipinfo.io: at most **8** concurrent API fetches; DB geo cache TTL **24h** (stale cache returned on fetch failure)
 - XSS: responses use `html/template` escaping plus a tight CSP (inline CSS only, no scripts)
-- Operational request logs omit client IP, User-Agent, and query strings (analytics stay in the DB when configured)
+- Operational request logs include the TCP peer IP, method, path, and status so host security tooling can attribute probes. Query strings and User-Agent are omitted from these logs. Forwarding headers are never trusted as the client IP. Analytics still live in the DB when configured
 - CI runs tests + `govulncheck`; `make release-docker` scans the image with Trivy before push
 
 Crawl aids: `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and HTML meta/canonical on `/`, `/curl`, `/ipv6`, `/headers`, `/tls`, and `/privacy`. Docs HTML routes accept HEAD (200, empty body) so crawlers that probe with HEAD are not 405'd. `GET`/`HEAD` `/ip` returns the peer address as `text/plain` (not an HTML docs page; omit from the sitemap). Register the site in Google Search Console after deploy. Responses include `X-IPThing-Version: <tag>-<sha>` (from build ldflags).
