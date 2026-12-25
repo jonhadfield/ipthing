@@ -5,16 +5,24 @@ import (
 	"strings"
 )
 
+// requestHostName lowercases Host and strips a trailing :port.
+// Bracketed IPv6 literals are left unchanged (not used for Host).
+func requestHostName(host string) string {
+	h := strings.ToLower(host)
+	if strings.HasPrefix(h, "[") {
+		return h
+	}
+	name, _, ok := strings.Cut(h, ":")
+	if ok {
+		return name
+	}
+	return h
+}
+
 // familyHostHint returns "ipv4" or "ipv6" when the request Host is a
 // dedicated dual-stack name (ipv4.* / ipv6.*), otherwise "".
 func familyHostHint(host string) string {
-	h := strings.ToLower(host)
-	if i := strings.IndexByte(h, ':'); i >= 0 {
-		// Strip :port; leave IPv6 literals in brackets alone (not used for Host).
-		if !strings.HasPrefix(h, "[") {
-			h = h[:i]
-		}
-	}
+	h := requestHostName(host)
 	switch {
 	case strings.HasPrefix(h, "ipv4."):
 		return "ipv4"
@@ -23,6 +31,12 @@ func familyHostHint(host string) string {
 	default:
 		return ""
 	}
+}
+
+// isIPOnlyHost reports whether Host is the plaintext-IP name (ip.*).
+func isIPOnlyHost(host string) bool {
+	label, rest, ok := strings.Cut(requestHostName(host), ".")
+	return ok && label == "ip" && rest != ""
 }
 
 // locMapURL builds an OpenStreetMap deep link from an ipinfo "lat,lon" string.

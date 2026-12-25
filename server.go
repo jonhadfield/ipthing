@@ -163,6 +163,9 @@ func (app *Application) setupServer() *echo.Echo {
 
 	// 301 www.ipthing.net to the apex (keeping the scheme) before routing so only one host is indexed.
 	e.Pre(middleware.NonWWWRedirect())
+	// ip.ipthing.net is plaintext IP only: rewrite every path onto /ip before routing
+	// so browsers, docs URLs, and unknown paths cannot return HTML or JSON.
+	e.Pre(ipOnlyHostRewrite())
 
 	// Configure Echo logger to use syslog
 	configureEchoLogger(e, app.syslogWriter)
@@ -367,12 +370,26 @@ func (app *Application) setupRoutes(e *echo.Echo) {
 	e.Match([]string{http.MethodGet, http.MethodHead}, "/ipv6", app.viewHandler("ipv6"))
 	e.Match([]string{http.MethodGet, http.MethodHead}, "/headers", app.viewHandler("headers"))
 	e.Match([]string{http.MethodGet, http.MethodHead}, "/tls", app.viewHandler("tls"))
-	e.Match([]string{http.MethodGet, http.MethodHead}, "/ip", app.ipHandler)
+	// Same method set as / so ip.ipthing.net still returns the address after rewrite.
+	e.Any("/ip", app.ipHandler)
+	e.Match(extraRootMethods, "/ip", app.ipHandler)
 
 	// Accept Echo's built-in Any methods plus common scanner/WebDAV verbs.
 	// Truly unknown methods still reach rootMethodFallback on 405 for "/".
 	e.Any("/", app.rootHandler)
 	e.Match(extraRootMethods, "/", app.rootHandler)
+}
+
+// ipOnlyHostRewrite sends every request on the ip.* host to /ip before routing.
+func ipOnlyHostRewrite() echo.MiddlewareFunc {
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c echo.Context) error {
+			if isIPOnlyHost(c.Request().Host) {
+				c.Request().URL.Path = "/ip"
+			}
+			return next(c)
+		}
+	}
 }
 
 // ipHandler returns the peer IP as text/plain.

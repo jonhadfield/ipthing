@@ -65,7 +65,8 @@
 <h2>How do I get my public IP with curl?</h2>
 <pre>curl https://ipthing.net</pre>
 <p>Non-browser clients receive JSON. For the address alone as plain text:</p>
-<pre>curl -s https://ipthing.net/ip</pre>
+<pre>curl -s https://ipthing.net/ip
+curl -s https://ip.ipthing.net</pre>
 <p>Or extract it from JSON:</p>
 <pre>curl -s https://ipthing.net | jq -r .IPAddr</pre>
 <p>Field names are PascalCase and match the labels on the HTML page. <code>IPAddr</code> is the TCP or QUIC peer — not <code>X-Forwarded-For</code>.</p>

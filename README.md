@@ -6,6 +6,7 @@ HTTP request inspector. Open **[https://ipthing.net](https://ipthing.net)** in a
 | --- | --- |
 | Live service | **[https://ipthing.net](https://ipthing.net)** |
 | Plain-text IP | [https://ipthing.net/ip](https://ipthing.net/ip) |
+| Plain-text IP host | [https://ip.ipthing.net](https://ip.ipthing.net) |
 | IPv4-only host | [https://ipv4.ipthing.net](https://ipv4.ipthing.net) |
 | IPv6-only host | [https://ipv6.ipthing.net](https://ipv6.ipthing.net) |
 | curl / JSON | [https://ipthing.net/curl](https://ipthing.net/curl) |
@@ -42,6 +43,7 @@ curl https://ipthing.net
 
 # Plain-text IP only
 curl https://ipthing.net/ip
+curl https://ip.ipthing.net
 
 # Force address family (curl flags, or dedicated hosts)
 curl -4 https://ipthing.net
@@ -80,7 +82,7 @@ Run this process on the public interface (or terminate TLS on the process with A
 
 HTTPS is HTTP/1.1 and HTTP/2 on TCP 443. HTTP/3 (QUIC) listens on **UDP 443** and is advertised with `Alt-Svc`. Allow UDP/443 on the host firewall **and** any cloud firewall, or HTTP/3 will not reach the process.
 
-`www.ipthing.net` 301s to the apex and keeps the scheme. There is no HTTP→HTTPS redirect and no HSTS. `ipv4.ipthing.net` is A-only and `ipv6.ipthing.net` is AAAA-only, so browsers and clients that hit those names use that address family without `curl -4`/`-6`.
+`www.ipthing.net` 301s to the apex and keeps the scheme. There is no HTTP→HTTPS redirect and no HSTS. `ipv4.ipthing.net` is A-only and `ipv6.ipthing.net` is AAAA-only, so browsers and clients that hit those names use that address family without `curl -4`/`-6`. `ip.ipthing.net` returns only the peer address as `text/plain` (same as `/ip`), including for browsers.
 
 ## Traffic stats
 
@@ -150,7 +152,7 @@ Example `config.json`:
 {
   "listenPortHTTP": 8080,
   "listenPortHTTPS": 443,
-  "hostWhitelist": ["ipthing.net", "www.ipthing.net", "ipv4.ipthing.net", "ipv6.ipthing.net"],
+  "hostWhitelist": ["ipthing.net", "www.ipthing.net", "ip.ipthing.net", "ipv4.ipthing.net", "ipv6.ipthing.net"],
   "databaseType": "sqlite",
   "databasePath": "/var/lib/ipthing/ipthing.db"
 }

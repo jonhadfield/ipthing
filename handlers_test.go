@@ -71,6 +71,7 @@ func TestHandleRoot_BrowserResponse(t *testing.T) {
 	assert.Contains(t, body, ">Network</td>")
 	assert.Contains(t, body, ">Request</td>")
 	assert.Contains(t, body, "curl https://ipthing.net/ip")
+	assert.Contains(t, body, "curl https://ip.ipthing.net")
 	assert.NotContains(t, body, ">X-Forwarded-For</td>")
 	ldStart := strings.Index(body, `<script type="application/ld+json">`)
 	require.Greater(t, ldStart, -1)
@@ -351,6 +352,7 @@ func TestSEOStaticRoutes(t *testing.T) {
 		body := rec.Body.String()
 		assert.Contains(t, body, "https://ipthing.net/")
 		assert.Contains(t, body, "https://ipthing.net/ip")
+		assert.Contains(t, body, "https://ip.ipthing.net/")
 		assert.Contains(t, body, "https://ipthing.net/ipv6")
 		assert.Equal(t, "public, max-age=3600", rec.Header().Get("Cache-Control"))
 		assertAssetHEAD(t, e, "/llms.txt", rec)
@@ -418,6 +420,56 @@ func TestHandleIP_ViaRouteAndHEAD(t *testing.T) {
 	assert.Empty(t, headRec.Body.String())
 	assert.Equal(t, rec.Header().Get("Content-Type"), headRec.Header().Get("Content-Type"))
 	assert.Equal(t, strconv.Itoa(rec.Body.Len()), headRec.Header().Get("Content-Length"))
+}
+
+func TestIPOnlyHost_PlainTextOnly(t *testing.T) {
+	renderer, err := NewEmbeddedRenderer()
+	require.NoError(t, err)
+
+	app := &Application{
+		handler:  NewHandler(NewRequestProcessor(&NoOpDB{}, false, nil)),
+		template: renderer,
+	}
+	e := app.setupServer()
+
+	paths := []string{"/", "/ip", "/curl", "/headers", "/tls", "/privacy", "/robots.txt", "/no-such-path"}
+	for _, path := range paths {
+		t.Run(path, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, path, nil)
+			req.Host = "ip.ipthing.net"
+			req.RemoteAddr = "203.0.113.77:12345"
+			req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+			req.Header.Set("Accept", "text/html")
+			req.Header.Set("X-Forwarded-For", "198.51.100.2")
+			rec := httptest.NewRecorder()
+			e.ServeHTTP(rec, req)
+
+			assert.Equal(t, http.StatusOK, rec.Code)
+			assert.Contains(t, rec.Header().Get("Content-Type"), "text/plain")
+			assert.Equal(t, "private, no-store", rec.Header().Get("Cache-Control"))
+			assert.Equal(t, "203.0.113.77\n", rec.Body.String())
+			assert.NotContains(t, rec.Body.String(), "<html")
+			assert.NotContains(t, rec.Body.String(), "IPAddr")
+		})
+	}
+
+	headReq := httptest.NewRequest(http.MethodHead, "/", nil)
+	headReq.Host = "ip.ipthing.net:443"
+	headReq.RemoteAddr = "203.0.113.77:12345"
+	headRec := httptest.NewRecorder()
+	e.ServeHTTP(headRec, headReq)
+	assert.Equal(t, http.StatusOK, headRec.Code)
+	assert.Empty(t, headRec.Body.String())
+	assert.Contains(t, headRec.Header().Get("Content-Type"), "text/plain")
+
+	apexReq := httptest.NewRequest(http.MethodGet, "/", nil)
+	apexReq.Host = "ipthing.net"
+	apexReq.RemoteAddr = "203.0.113.77:12345"
+	apexReq.Header.Set("User-Agent", "Mozilla/5.0")
+	apexRec := httptest.NewRecorder()
+	e.ServeHTTP(apexRec, apexReq)
+	assert.Equal(t, http.StatusOK, apexRec.Code)
+	assert.Contains(t, apexRec.Body.String(), "<html")
 }
 
 func TestHandleRoot_JSONResponse(t *testing.T) {

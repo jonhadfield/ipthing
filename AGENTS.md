@@ -18,11 +18,13 @@ HTTPS serves HTTP/1.1 and HTTP/2 on TCP 443. HTTP/3 (QUIC) listens on **UDP 443*
 
 ## Hostnames and redirects
 
-Every hostname the site serves over HTTPS, including `www.ipthing.net`, `ipv4.ipthing.net`, and `ipv6.ipthing.net`, must be in `IPTHING_HOST_WHITELIST` (`hostWhitelist`). AutoTLS refuses a certificate for any other host, so the TLS handshake fails.
+Every hostname the site serves over HTTPS, including `www.ipthing.net`, `ip.ipthing.net`, `ipv4.ipthing.net`, and `ipv6.ipthing.net`, must be in `IPTHING_HOST_WHITELIST` (`hostWhitelist`). AutoTLS refuses a certificate for any other host, so the TLS handshake fails.
 
 `www.*` gets a 301 to the apex, keeping the scheme (Echo `NonWWWRedirect`). Plain HTTP stays fully available: do not redirect HTTP to HTTPS or send HSTS, as users rely on `http://` (e.g. `curl http://ipthing.net` where TLS is broken). The `rel="canonical"` tag points search engines at `https://ipthing.net/`.
 
 `ipv4.ipthing.net` should be DNS A-only and `ipv6.ipthing.net` AAAA-only (not proxied). The inspector sets `FamilyHost` to `ipv4` or `ipv6` for those Host values so the HTML can label the forced family.
+
+`ip.ipthing.net` is dual-stack (A and AAAA, not proxied). Every path on that host returns the peer address as `text/plain` with a trailing newline — the same body as `/ip` — including for browser User-Agents.
 
 ## Hardening (do not weaken casually)
 
@@ -38,7 +40,7 @@ These limits exist to keep a public inspector from being an easy resource sink:
 - Operational request logs include the TCP peer IP, method, path, and status so host security tooling can attribute probes. Query strings and User-Agent are omitted from these logs. Forwarding headers are never trusted as the client IP. Analytics still live in the DB when configured
 - CI runs tests + `govulncheck`; `make release-docker` scans the image with Trivy before push
 
-Crawl aids: `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and HTML meta/canonical on `/`, `/curl`, `/ipv6`, `/headers`, `/tls`, and `/privacy`. Docs HTML routes accept HEAD (200, empty body) so crawlers that probe with HEAD are not 405'd. `GET`/`HEAD` `/ip` returns the peer address as `text/plain` (not an HTML docs page; omit from the sitemap). Register the site in Google Search Console after deploy. Responses include `X-IPThing-Version: <tag>-<sha>` (from build ldflags).
+Crawl aids: `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and HTML meta/canonical on `/`, `/curl`, `/ipv6`, `/headers`, `/tls`, and `/privacy`. Docs HTML routes accept HEAD (200, empty body) so crawlers that probe with HEAD are not 405'd. `GET`/`HEAD` `/ip` and every path on `ip.ipthing.net` return the peer address as `text/plain` (not an HTML docs page; omit from the sitemap). Register the site in Google Search Console after deploy. Responses include `X-IPThing-Version: <tag>-<sha>` (from build ldflags).
 
 Privacy wording lives in `PRIVACY.md` and `/privacy`. Retention is indefinite by design; do not add automatic purge unless the operator asks.
 
