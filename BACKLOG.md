@@ -4,6 +4,13 @@ Living list from mix what’s-next passes. Not a commitment; reorder or drop fre
 
 ## Done recently
 
+- Refuse unknown CLI arguments and print the build identifier for `-version`.
+- Link `ip.ipthing.net` from the homepage nav and docs footer.
+- Cover the remaining TLS cipher-suite names.
+- Remove unused `TEST_PATTERN` from the Makefile.
+- Delete leftover `/opt/ipthing/ipthing.bak.4bd32ad` on bob (2026-12-27).
+- Refresh sitemap `lastmod` after the homepage and footer HTML change.
+- Document `go run . -version` in the README.
 - Drop docs-page `FAQPage` JSON-LD; keep visible FAQ and BreadcrumbList.
 - Use same-origin relative URLs in `site.webmanifest`.
 - Run CI tests with `-race`.

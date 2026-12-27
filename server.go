@@ -25,6 +25,16 @@ import (
 )
 
 func main() {
+	printVersion, err := parseCLI(os.Args[1:])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		os.Exit(2)
+	}
+	if printVersion {
+		fmt.Println(versionString())
+		return
+	}
+
 	// Initialize application
 	app, err := initializeApplication()
 	if err != nil {

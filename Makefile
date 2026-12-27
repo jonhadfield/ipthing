@@ -1,5 +1,4 @@
 SOURCE_FILES?=$$(go list ./...)
-TEST_PATTERN?=.
 TEST_OPTIONS?=-race -v
 
 setup:

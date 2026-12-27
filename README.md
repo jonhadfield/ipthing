@@ -110,6 +110,8 @@ go run .
 
 Then `curl http://127.0.0.1:8080` or open that URL in a browser.
 
+`go run . -version` prints the build identifier (`<tag>-<sha>`) and exits. Unknown arguments exit without starting the server.
+
 ```bash
 make start-background      # PID in ipthing.pid, logs in ipthing.log
 make status

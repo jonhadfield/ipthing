@@ -28,6 +28,32 @@ func TestVersionString(t *testing.T) {
 	assert.Equal(t, "dev", versionString())
 }
 
+func TestParseCLI(t *testing.T) {
+	printVersion, err := parseCLI(nil)
+	assert.NoError(t, err)
+	assert.False(t, printVersion)
+
+	printVersion, err = parseCLI([]string{})
+	assert.NoError(t, err)
+	assert.False(t, printVersion)
+
+	printVersion, err = parseCLI([]string{"-version"})
+	assert.NoError(t, err)
+	assert.True(t, printVersion)
+
+	printVersion, err = parseCLI([]string{"--version"})
+	assert.NoError(t, err)
+	assert.True(t, printVersion)
+
+	printVersion, err = parseCLI([]string{"-version", "extra"})
+	assert.EqualError(t, err, "unexpected extra arguments")
+	assert.False(t, printVersion)
+
+	printVersion, err = parseCLI([]string{"-h"})
+	assert.Error(t, err)
+	assert.False(t, printVersion)
+}
+
 func TestVersionHeaderMiddleware(t *testing.T) {
 	prevTag, prevSHA := buildTag, buildSHA
 	buildTag, buildSHA = "v1.2.3", "deadbee"

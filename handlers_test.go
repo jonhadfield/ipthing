@@ -60,6 +60,7 @@ func TestHandleRoot_BrowserResponse(t *testing.T) {
 	assert.Contains(t, body, `aria-label="Site"`)
 	assert.Equal(t, "private, no-store", rec.Header().Get("Cache-Control"))
 	assert.Contains(t, body, "https://stats.ipthing.net/")
+	assert.Contains(t, body, "https://ip.ipthing.net/")
 	assert.Contains(t, body, "https://ipv4.ipthing.net/")
 	assert.Contains(t, body, "https://ipv6.ipthing.net/")
 	assert.Contains(t, body, "https://github.com/jonhadfield/ipthing")
@@ -159,6 +160,7 @@ func TestPrivacyPage(t *testing.T) {
 	assert.Contains(t, body, `name="twitter:description"`)
 	assert.Contains(t, body, `"@type": "BreadcrumbList"`)
 	assert.Contains(t, body, `property="og:title"`)
+	assert.Contains(t, body, "https://ip.ipthing.net/")
 	assert.Equal(t, "public, max-age=600", rec.Header().Get("Cache-Control"))
 
 	headReq := httptest.NewRequest(http.MethodHead, "/privacy", nil)
@@ -207,6 +209,7 @@ func TestDocsPages(t *testing.T) {
 			assert.NotContains(t, body, `"@type": "FAQPage"`)
 			assert.Contains(t, body, "<main>")
 			assert.Contains(t, body, "https://stats.ipthing.net/")
+			assert.Contains(t, body, "https://ip.ipthing.net/")
 			assert.Contains(t, body, "https://ipv4.ipthing.net/")
 			assert.Contains(t, body, "https://ipv6.ipthing.net/")
 			assert.Equal(t, "public, max-age=600", rec.Header().Get("Cache-Control"))
