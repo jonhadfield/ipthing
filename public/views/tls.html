@@ -23,35 +23,6 @@
                     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://ipthing.net/"},
                     {"@type": "ListItem", "position": 2, "name": "TLS", "item": "https://ipthing.net/tls"}
                 ]
-            },
-            {
-                "@type": "FAQPage",
-                "mainEntity": [
-                    {
-                        "@type": "Question",
-                        "name": "How do I see my JA3 or JA4 fingerprint?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Open https://ipthing.net/ over HTTPS. The page shows TLS version, cipher, ALPN, JA3, and JA4 derived from your ClientHello. curl https://ipthing.net returns the same fields as JSON."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "What is a JA4 fingerprint?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "JA4 hashes details of the TLS ClientHello (version, ciphers, extensions, ALPN). Many clients that share a TLS library produce the same hash. It identifies a software cluster, not a person."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "Does IPThing support HTTP/3?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Yes. HTTPS is HTTP/1.1 and HTTP/2 on TCP 443. HTTP/3 (QUIC) listens on UDP 443 and is advertised with Alt-Svc. The Protocol and TLS negotiated protocol fields show what your client chose."
-                        }
-                    }
-                ]
             }
         ]
     }

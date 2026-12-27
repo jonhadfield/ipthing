@@ -23,35 +23,6 @@
                     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://ipthing.net/"},
                     {"@type": "ListItem", "position": 2, "name": "Headers", "item": "https://ipthing.net/headers"}
                 ]
-            },
-            {
-                "@type": "FAQPage",
-                "mainEntity": [
-                    {
-                        "@type": "Question",
-                        "name": "What headers does my browser send?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Open https://ipthing.net/ to see the request headers this server received: User-Agent, Accept, client hints, forwarding headers, and more. No JavaScript is required."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "Does IPThing trust X-Forwarded-For?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "No. The client IP is the TCP or QUIC peer. X-Forwarded-For, X-Real-IP, and Cf-Connecting-Ip are shown as request metadata and are never used as the client address."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "Are cookie values stored?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "No. Only cookie names are shown and stored. Cookie values, Authorization, and similar secrets are redacted."
-                        }
-                    }
-                ]
             }
         ]
     }

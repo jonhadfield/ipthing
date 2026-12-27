@@ -58,7 +58,7 @@ jobs:
         env:
           IPTHING_TEST_POSTGRES_URL: postgres://postgres:test@127.0.0.1:5432/ipthing?sslmode=disable
           IPTHING_TEST_MARIADB_DSN: root:test@tcp(127.0.0.1:3306)/ipthing?parseTime=true
-        run: go test ./...
+        run: go test -race ./...
 
   lint:
     name: Lint

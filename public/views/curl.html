@@ -23,35 +23,6 @@
                     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://ipthing.net/"},
                     {"@type": "ListItem", "position": 2, "name": "curl", "item": "https://ipthing.net/curl"}
                 ]
-            },
-            {
-                "@type": "FAQPage",
-                "mainEntity": [
-                    {
-                        "@type": "Question",
-                        "name": "How do I get my public IP with curl?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Run curl https://ipthing.net for JSON, or curl https://ipthing.net/ip or curl https://ip.ipthing.net for the address alone as plain text. The IPAddr field in JSON is your public address."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "How do I check IPv4 or IPv6 with curl?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Use curl -4 https://ipthing.net for IPv4 and curl -6 https://ipthing.net for IPv6. Plain curl follows whichever family your resolver prefers."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "Why does curl get JSON instead of HTML?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "IPThing serves HTML to browser User-Agents, or when Accept explicitly prefers text/html over application/json. curl and wget usually send Accept: */* and receive pretty-printed JSON. The live inspector in a browser is https://ipthing.net/."
-                        }
-                    }
-                ]
             }
         ]
     }

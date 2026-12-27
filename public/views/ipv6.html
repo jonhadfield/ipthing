@@ -23,35 +23,6 @@
                     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://ipthing.net/"},
                     {"@type": "ListItem", "position": 2, "name": "IPv6", "item": "https://ipthing.net/ipv6"}
                 ]
-            },
-            {
-                "@type": "FAQPage",
-                "mainEntity": [
-                    {
-                        "@type": "Question",
-                        "name": "What is my IPv6 address?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Open https://ipthing.net/ in a browser. If your path to the server used IPv6, the IP Address row is your public IPv6 address and IP Family is ipv6. Otherwise you will see IPv4."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "How do I force IPv6 with curl?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Run curl -6 https://ipthing.net, or open https://ipv6.ipthing.net (AAAA-only DNS). Use curl -4 or https://ipv4.ipthing.net for IPv4. Without -4 or -6 on the apex, curl follows whichever family DNS prefers."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "Why do I only see IPv4?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Your network, VPN, or DNS path may not offer IPv6 to ipthing.net. Many home and mobile networks are still IPv4-only or use IPv6 only for some destinations. curl -6 will fail if there is no IPv6 route."
-                        }
-                    }
-                ]
             }
         ]
     }
